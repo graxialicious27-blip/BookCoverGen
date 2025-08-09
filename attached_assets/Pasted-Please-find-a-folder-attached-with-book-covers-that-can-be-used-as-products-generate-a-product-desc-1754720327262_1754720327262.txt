@@ -1,0 +1,73 @@
+Please find a folder attached with book covers that can be used as products. generate a product description
+The most important thing is that we will NOT actually sell these products on this site (they will be offered wholesale to businesses). That means that the “add to cart” function NEEDS to be disabled, as well as the listed price and any “sold out” icons.
+
+
+
+The most important thing is that we will NOT actually sell these products on this site (they will be offered wholesale to businesses). That means that the “add to cart” function NEEDS to be disabled, as well as the listed price and any “sold out” icons.
+
+
+
+
+
+
+
+Make sure the class names match your theme’s HTML structure.
+
+
+
+
+
+Contact page: Remove any Contact Form that may be placed there automatically. Instead, post something like this:
+
+
+
+For business-related inquiries, such as wholesale orders, please contact us at logistics@silentsparkprojects.com
+
+For press, contact ink@silentsparkprojects.com
+
+For all other inquiries, contact at hello@silentsparkprojects.com
+
+
+
+-Don’t just copy and paste the above exactly. Instead, use ChatGPT to slightly re-word the above.
+
+
+
+Take the following "About Us" description, and have ChatGPT re-write it (again, don't just copy and paste):
+
+
+
+About Silent Spark Press
+
+At Silent Spark Press, we believe that the written word has the power to ignite quiet revolutions in the hearts and minds of readers. Whether it’s through the enduring wisdom of a classic novel or the raw, resonant voice of a modern poet, our mission is to illuminate the stories that move us—across time, culture, and place.
+
+
+
+A Bridge Between Timeless and Timely
+
+Our catalog is a curated harmony of the old and the new. On one hand, we reintroduce beloved literary classics—think Mark Twain, Lewis Carroll, Bram Stoker, and beyond—revived with care and designed to connect with today’s readers while honoring their original spirit. On the other, we champion contemporary voices through vibrant anthologies of poetry and short fiction, offering a platform to emerging and established writers alike. These collections are as diverse as they are daring, offering glimpses into the emotional, the strange, and the sacred corners of the human experience.
+
+
+
+Storytelling That Travels
+
+But we don’t just publish books—we publish journeys. Our travel series redefines what it means to explore a city. Rather than offering standard lists of "what to do," we dig deeper—into the stories behind the storefronts, the people behind the plates, and the moments that shaped each neighborhood’s soul. Through rich narrative and intimate reportage, we invite readers to meet the restaurateurs, artisans, activists, and dreamers who give each city its heartbeat.
+
+
+
+Why “Silent Spark”?
+
+The name represents that rare moment when a quiet sentence lights a fire inside you. A whispered truth. A passing insight. A spark of connection. Our goal is to produce books that carry those moments—whether you find them in the hands of a 19th-century satirist or a 21st-century spoken word poet.
+
+
+
+Join Us
+
+
+
+We’re here for the curious. For the readers who believe in beauty and depth. For those who seek out both the echoes of the past and the voices of the future. Welcome to Silent Spark Press—where every page carries the potential to spark something unforgettable.
+
+
+
+Please let me know if you have any questions.
+
