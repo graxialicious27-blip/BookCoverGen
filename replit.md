@@ -4,6 +4,19 @@
 
 Silent Spark Press is a literary publishing platform designed for wholesale book distribution. The application showcases a curated catalog of classic literature and contemporary works, targeting businesses who value exceptional storytelling. This is not a direct-to-consumer e-commerce site but rather a wholesale showcase platform where books are displayed without purchasing functionality, directing potential business clients to contact the company for wholesale orders.
 
+## Recent Development
+
+**Shopify Theme Creation (August 2025)**: Completed a comprehensive Shopify-compatible theme version of the Silent Spark Press website. The theme maintains the professional literary aesthetic and wholesale focus while adding full e-commerce functionality. Key components include:
+
+- Complete Liquid template structure (layout, sections, templates)
+- Professional styling with literary color scheme (browns, creams, golds)
+- Responsive design optimized for book catalog display
+- Wholesale inquiry functionality integrated with e-commerce features
+- SEO optimization with meta tags and structured data
+- Customizable theme settings for branding and content management
+
+The Shopify theme allows Silent Spark Press to operate as both a wholesale showcase and an e-commerce platform, providing flexibility for different business models while maintaining the sophisticated literary branding.
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

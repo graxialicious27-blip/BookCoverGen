@@ -1,0 +1,24 @@
+{
+  "current": "silent-spark-press",
+  "presets": {
+    "Default": {
+      "sections": {
+        "header": {
+          "type": "header"
+        },
+        "hero": {
+          "type": "hero"
+        },
+        "featured-collections": {
+          "type": "featured-collections"
+        },
+        "product-grid": {
+          "type": "product-grid"
+        },
+        "footer": {
+          "type": "footer"
+        }
+      }
+    }
+  }
+}

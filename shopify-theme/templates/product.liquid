@@ -1,0 +1,404 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+{% assign featured_media = current_variant.featured_media | default: product.featured_media %}
+
+<div class="product-page">
+  <div class="page-width">
+    <div class="product-layout">
+      <!-- Product Media -->
+      <div class="product-media">
+        {% if product.media.size > 0 %}
+          <div class="product-media-gallery">
+            {% for media in product.media %}
+              {% case media.media_type %}
+                {% when 'image' %}
+                  <div class="product-media-item{% if media == featured_media %} active{% endif %}">
+                    <img 
+                      src="{{ media | image_url: width: 600 }}"
+                      alt="{{ media.alt | escape }}"
+                      loading="lazy"
+                      width="{{ media.width }}"
+                      height="{{ media.height }}"
+                    >
+                  </div>
+              {% endcase %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="product-media-placeholder">
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        <div class="product-badges">
+          {% for tag in product.tags %}
+            {% if tag contains 'category-' %}
+              <span class="badge badge-category">{{ tag | remove: 'category-' | replace: '-', ' ' | capitalize }}</span>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <h1 class="product-title">{{ product.title }}</h1>
+        
+        <div class="product-price">
+          <span class="price{% if current_variant.compare_at_price > current_variant.price %} price--on-sale{% endif %}">
+            {{ current_variant.price | money }}
+          </span>
+          {% if current_variant.compare_at_price > current_variant.price %}
+            <span class="price price--compare">
+              {{ current_variant.compare_at_price | money }}
+            </span>
+          {% endif %}
+        </div>
+
+        {% if product.description != blank %}
+          <div class="product-description">
+            {{ product.description }}
+          </div>
+        {% endif %}
+
+        <!-- Product Form -->
+        {% form 'product', product, id: 'ProductForm', class: 'product-form' %}
+          <div class="product-form-group">
+            {% unless product.has_only_default_variant %}
+              {% for option in product.options_with_values %}
+                <div class="product-form-input">
+                  <label for="Option-{{ forloop.index0 }}">{{ option.name }}</label>
+                  <select 
+                    id="Option-{{ forloop.index0 }}" 
+                    name="options[{{ option.name | escape }}]"
+                    class="product-form-select"
+                  >
+                    {% for value in option.values %}
+                      <option 
+                        value="{{ value | escape }}"
+                        {% if option.selected_value == value %}selected="selected"{% endif %}
+                      >
+                        {{ value }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              {% endfor %}
+            {% endunless %}
+
+            <div class="product-form-quantity">
+              <label for="Quantity">{{ 'products.product.quantity.label' | t }}</label>
+              <input 
+                type="number" 
+                name="quantity" 
+                id="Quantity" 
+                min="1" 
+                value="1"
+                class="product-form-input"
+              >
+            </div>
+
+            <input type="hidden" name="id" value="{{ current_variant.id }}">
+            
+            <button 
+              type="submit" 
+              name="add"
+              class="btn btn-primary btn-add-to-cart{% unless current_variant.available %} btn-disabled{% endunless %}"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              <span>
+                {% if current_variant.available %}
+                  {{ 'products.product.add_to_cart' | t }}
+                {% else %}
+                  {{ 'products.product.sold_out' | t }}
+                {% endif %}
+              </span>
+            </button>
+          </div>
+        {% endform %}
+
+        <!-- Wholesale Information -->
+        <div class="product-wholesale-info">
+          <h3>{{ 'products.product.wholesale_title' | t | default: 'Wholesale Information' }}</h3>
+          <p>{{ 'products.product.wholesale_description' | t | default: 'This title is available for wholesale distribution. Contact our logistics team for pricing and minimum order quantities.' }}</p>
+          <a href="mailto:{{ settings.wholesale_email }}?subject=Wholesale%20Inquiry%20-%20{{ product.title | url_encode }}" class="btn btn-outline">
+            {{ 'products.product.wholesale_inquiry' | t | default: 'Request Wholesale Info' }}
+          </a>
+        </div>
+
+        <!-- Additional Product Details -->
+        {% if product.metafields.custom.details != blank %}
+          <div class="product-details">
+            <h3>{{ 'products.product.details' | t | default: 'Details' }}</h3>
+            {{ product.metafields.custom.details }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  class ProductForm extends HTMLElement {
+    constructor() {
+      super();
+      this.form = this.querySelector('form');
+      this.form.querySelector('[name=id]').disabled = false;
+      this.form.addEventListener('submit', this.onSubmitHandler.bind(this));
+      this.cart = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+      this.submitButton = this.querySelector('[type="submit"]');
+
+      if (document.querySelector('cart-drawer')) this.submitButton.setAttribute('aria-haspopup', 'dialog');
+    }
+
+    onSubmitHandler(evt) {
+      evt.preventDefault();
+      if (this.submitButton.getAttribute('aria-disabled') === 'true') return;
+
+      this.handleErrorMessage();
+
+      this.submitButton.setAttribute('aria-disabled', true);
+      this.submitButton.classList.add('loading');
+      this.querySelector('.loading-overlay__spinner').classList.remove('hidden');
+
+      const config = fetchConfig('javascript');
+      config.headers['X-Requested-With'] = 'XMLHttpRequest';
+      delete config.headers['Content-Type'];
+
+      const formData = new FormData(this.form);
+      if (this.cart) {
+        formData.append('sections', this.cart.getSectionsToRender().map((section) => section.id));
+        formData.append('sections_url', window.location.pathname);
+        config.body = formData;
+      }
+
+      fetch(`${routes.cart_add_url}`, config)
+        .then((response) => response.json())
+        .then((response) => {
+          if (response.status) {
+            this.handleErrorMessage(response.description);
+
+            const soldOutMessage = this.submitButton.querySelector('.sold-out-message');
+            if (!soldOutMessage) return;
+            this.submitButton.setAttribute('aria-disabled', true);
+            this.submitButton.querySelector('span').classList.add('hidden');
+            soldOutMessage.classList.remove('hidden');
+            this.error = true;
+            return;
+          } else if (!this.cart) {
+            window.location = window.routes.cart_url;
+            return;
+          }
+
+          this.error = false;
+          const quickAddModal = this.closest('quick-add-modal');
+          if (quickAddModal) {
+            document.body.addEventListener('modalClosed', () => {
+              setTimeout(() => { this.cart.renderContents(response) });
+            }, { once: true });
+            quickAddModal.hide(true);
+          } else {
+            this.cart.renderContents(response);
+          }
+        })
+        .catch((e) => {
+          console.error(e);
+        })
+        .finally(() => {
+          this.submitButton.classList.remove('loading');
+          if (this.cart && this.cart.classList.contains('is-empty')) this.cart.classList.remove('is-empty');
+          if (!this.error) this.submitButton.removeAttribute('aria-disabled');
+          this.querySelector('.loading-overlay__spinner').classList.add('hidden');
+        });
+    }
+
+    handleErrorMessage(errorMessage = false) {
+      this.errorMessageWrapper = this.errorMessageWrapper || this.querySelector('.product-form__error-message-wrapper');
+      if (!this.errorMessageWrapper) return;
+      this.errorMessage = this.errorMessage || this.errorMessageWrapper.querySelector('.product-form__error-message');
+
+      this.errorMessageWrapper.toggleAttribute('hidden', !errorMessage);
+
+      if (errorMessage) {
+        this.errorMessage.textContent = errorMessage;
+      }
+    }
+  }
+
+  customElements.define('product-form', ProductForm);
+</script>
+
+<style>
+  .product-page {
+    padding: 2rem 0;
+  }
+
+  .product-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  .product-media-gallery {
+    position: sticky;
+    top: 2rem;
+  }
+
+  .product-media-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .product-badges {
+    margin-bottom: 1rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 9999px;
+    background-color: var(--literary-brown);
+    color: white;
+  }
+
+  .product-title {
+    font-family: var(--font-heading-family);
+    font-size: 2.5rem;
+    font-weight: var(--font-heading-weight);
+    color: var(--literary-dark);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .product-price {
+    margin-bottom: 1.5rem;
+  }
+
+  .price {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--literary-brown);
+  }
+
+  .price--compare {
+    text-decoration: line-through;
+    color: var(--literary-gray);
+    margin-left: 0.5rem;
+  }
+
+  .product-description {
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--literary-gray);
+    margin-bottom: 2rem;
+  }
+
+  .product-form-group {
+    margin-bottom: 2rem;
+  }
+
+  .product-form-input {
+    margin-bottom: 1rem;
+  }
+
+  .product-form-input label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--literary-dark);
+  }
+
+  .product-form-select,
+  .product-form-input input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--literary-gray);
+    border-radius: 4px;
+    font-size: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background-color: var(--literary-brown);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--literary-dark);
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    color: var(--literary-brown);
+    border: 1px solid var(--literary-brown);
+  }
+
+  .btn-outline:hover {
+    background-color: var(--literary-brown);
+    color: white;
+  }
+
+  .btn-disabled {
+    background-color: var(--literary-gray);
+    cursor: not-allowed;
+  }
+
+  .btn-add-to-cart {
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .product-wholesale-info {
+    background-color: var(--literary-cream);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+  }
+
+  .product-wholesale-info h3 {
+    font-family: var(--font-heading-family);
+    font-size: 1.25rem;
+    color: var(--literary-dark);
+    margin-bottom: 0.75rem;
+  }
+
+  .product-wholesale-info p {
+    color: var(--literary-gray);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .product-details {
+    border-top: 1px solid var(--literary-cream);
+    padding-top: 2rem;
+  }
+
+  .product-details h3 {
+    font-family: var(--font-heading-family);
+    font-size: 1.25rem;
+    color: var(--literary-dark);
+    margin-bottom: 0.75rem;
+  }
+</style>

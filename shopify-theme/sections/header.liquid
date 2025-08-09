@@ -1,0 +1,466 @@
+{% comment %}
+  Silent Spark Press Header Section
+{% endcomment %}
+
+<header class="header" id="shopify-section-header">
+  <div class="page-width">
+    <div class="header-layout">
+      <!-- Logo -->
+      <div class="header-logo">
+        <a href="{{ routes.root_url }}" class="header-logo-link">
+          {% if settings.logo != blank %}
+            <img
+              src="{{ settings.logo | image_url: width: 200 }}"
+              alt="{{ shop.name }}"
+              width="{{ settings.logo.width }}"
+              height="{{ settings.logo.height }}"
+              class="header-logo-image"
+            >
+          {% else %}
+            <h1 class="header-logo-text">{{ shop.name }}</h1>
+          {% endif %}
+        </a>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="header-nav" id="HeaderNav">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="{{ routes.root_url }}" class="nav-link{% if template == 'index' %} nav-link--active{% endif %}">
+              {{ 'general.navigation.home' | t | default: 'Home' }}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ collections.all.url }}" class="nav-link{% if template contains 'collection' %} nav-link--active{% endif %}">
+              {{ 'general.navigation.catalog' | t | default: 'Catalog' }}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ pages.about.url | default: '/pages/about' }}" class="nav-link{% if template == 'page' and page.handle == 'about' %} nav-link--active{% endif %}">
+              {{ 'general.navigation.about' | t | default: 'About' }}
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ pages.contact.url | default: '/pages/contact' }}" class="nav-link{% if template == 'page' and page.handle == 'contact' %} nav-link--active{% endif %}">
+              {{ 'general.navigation.contact' | t | default: 'Contact' }}
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <!-- Search -->
+        <div class="header-search">
+          <button class="search-toggle" aria-label="{{ 'general.search.search' | t | default: 'Search' }}">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14.6851 13.6011C15.8926 12.0796 16.4999 10.1441 16.4999 8.25C16.4999 3.69365 12.8063 0 8.24995 0C3.6936 0 0 3.69365 0 8.25C0 12.8063 3.6936 16.5 8.24995 16.5C10.1441 16.5 12.0795 15.8926 13.6011 14.6851L18.5418 19.6258C18.8323 19.9163 19.3076 19.9163 19.5981 19.6258C19.8886 19.3353 19.8886 18.86 19.5981 18.5695L14.6851 13.6011ZM8.24995 15C4.52183 15 1.49999 11.9782 1.49999 8.25C1.49999 4.52183 4.52183 1.5 8.24995 1.5C11.9781 1.5 14.9999 4.52183 14.9999 8.25C14.9999 11.9782 11.9781 15 8.24995 15Z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Cart -->
+        <div class="header-cart">
+          <a href="{{ routes.cart_url }}" class="cart-link" id="cart-icon-bubble">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4.99999 1.66666C4.53976 1.66666 4.16666 2.03976 4.16666 2.49999C4.16666 2.96023 4.53976 3.33333 4.99999 3.33333H5.74074L7.27407 11.2407C7.43518 12.0648 8.14814 12.6667 8.98888 12.6667H15.7222C16.5629 12.6667 17.276 12.0648 17.4371 11.2407L18.4 6.66666H7.03703L6.87037 5.83333H18.3333C18.7936 5.83333 19.1667 5.46023 19.1667 4.99999C19.1667 4.53976 18.7936 4.16666 18.3333 4.16666H6.40741C6.24074 3.42592 5.64814 2.85185 4.91666 2.85185H4.99999V1.66666ZM8.33333 15C7.41285 15 6.66666 15.7462 6.66666 16.6667C6.66666 17.5871 7.41285 18.3333 8.33333 18.3333C9.2538 18.3333 9.99999 17.5871 9.99999 16.6667C9.99999 15.7462 9.2538 15 8.33333 15ZM15 15C14.0795 15 13.3333 15.7462 13.3333 16.6667C13.3333 17.5871 14.0795 18.3333 15 18.3333C15.9205 18.3333 16.6667 17.5871 16.6667 16.6667C16.6667 15.7462 15.9205 15 15 15Z" fill="currentColor"/>
+            </svg>
+            <span class="cart-count{% if cart.item_count == 0 %} hidden{% endif %}">{{ cart.item_count }}</span>
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <div class="mobile-nav-toggle">
+          <button class="mobile-nav-button" aria-label="{{ 'general.navigation.menu' | t | default: 'Menu' }}" aria-expanded="false" aria-controls="HeaderNav">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="SearchOverlay">
+      <div class="search-container">
+        <form action="{{ routes.search_url }}" method="get" class="search-form">
+          <input
+            type="search"
+            name="q"
+            placeholder="{{ 'general.search.placeholder' | t | default: 'Search for books...' }}"
+            value="{{ search.terms | escape }}"
+            class="search-input"
+            autocomplete="off"
+          >
+          <button type="submit" class="search-submit" aria-label="{{ 'general.search.submit' | t | default: 'Submit' }}">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14.6851 13.6011C15.8926 12.0796 16.4999 10.1441 16.4999 8.25C16.4999 3.69365 12.8063 0 8.24995 0C3.6936 0 0 3.69365 0 8.25C0 12.8063 3.6936 16.5 8.24995 16.5C10.1441 16.5 12.0795 15.8926 13.6011 14.6851L18.5418 19.6258C18.8323 19.9163 19.3076 19.9163 19.5981 19.6258C19.8886 19.3353 19.8886 18.86 19.5981 18.5695L14.6851 13.6011ZM8.24995 15C4.52183 15 1.49999 11.9782 1.49999 8.25C1.49999 4.52183 4.52183 1.5 8.24995 1.5C11.9781 1.5 14.9999 4.52183 14.9999 8.25C14.9999 11.9782 11.9781 15 8.24995 15Z" fill="currentColor"/>
+            </svg>
+          </button>
+        </form>
+        <button class="search-close" aria-label="{{ 'general.search.close' | t | default: 'Close' }}">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  class HeaderNav extends HTMLElement {
+    constructor() {
+      super();
+      this.mobileButton = this.querySelector('.mobile-nav-button');
+      this.nav = this.querySelector('#HeaderNav');
+      this.searchToggle = this.querySelector('.search-toggle');
+      this.searchOverlay = this.querySelector('#SearchOverlay');
+      this.searchClose = this.querySelector('.search-close');
+      this.searchInput = this.querySelector('.search-input');
+
+      this.init();
+    }
+
+    init() {
+      if (this.mobileButton) {
+        this.mobileButton.addEventListener('click', this.toggleMobileNav.bind(this));
+      }
+
+      if (this.searchToggle) {
+        this.searchToggle.addEventListener('click', this.openSearch.bind(this));
+      }
+
+      if (this.searchClose) {
+        this.searchClose.addEventListener('click', this.closeSearch.bind(this));
+      }
+
+      if (this.searchOverlay) {
+        this.searchOverlay.addEventListener('click', (e) => {
+          if (e.target === this.searchOverlay) {
+            this.closeSearch();
+          }
+        });
+      }
+
+      // Close mobile nav when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!this.contains(e.target) && this.nav.classList.contains('nav-open')) {
+          this.closeMobileNav();
+        }
+      });
+
+      // Close search with ESC key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.searchOverlay.classList.contains('search-open')) {
+          this.closeSearch();
+        }
+      });
+    }
+
+    toggleMobileNav() {
+      this.nav.classList.toggle('nav-open');
+      this.mobileButton.setAttribute('aria-expanded', this.nav.classList.contains('nav-open'));
+      document.body.classList.toggle('nav-open');
+    }
+
+    closeMobileNav() {
+      this.nav.classList.remove('nav-open');
+      this.mobileButton.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('nav-open');
+    }
+
+    openSearch() {
+      this.searchOverlay.classList.add('search-open');
+      document.body.classList.add('search-open');
+      setTimeout(() => {
+        this.searchInput.focus();
+      }, 100);
+    }
+
+    closeSearch() {
+      this.searchOverlay.classList.remove('search-open');
+      document.body.classList.remove('search-open');
+    }
+  }
+
+  customElements.define('header-nav', HeaderNav);
+</script>
+
+<style>
+  .header {
+    background-color: white;
+    border-bottom: 1px solid var(--literary-cream);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    min-height: 60px;
+  }
+
+  .header-logo-link {
+    text-decoration: none;
+  }
+
+  .header-logo-text {
+    font-family: var(--font-heading-family);
+    font-size: 1.5rem;
+    font-weight: var(--font-heading-weight);
+    color: var(--literary-dark);
+    margin: 0;
+  }
+
+  .header-logo-image {
+    max-height: 40px;
+    width: auto;
+  }
+
+  .header-nav {
+    flex: 1;
+    margin: 0 2rem;
+  }
+
+  .nav-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 2rem;
+    justify-content: center;
+  }
+
+  .nav-link {
+    text-decoration: none;
+    color: var(--literary-gray);
+    font-weight: 500;
+    transition: color 0.2s ease;
+    position: relative;
+  }
+
+  .nav-link:hover,
+  .nav-link--active {
+    color: var(--literary-brown);
+  }
+
+  .nav-link--active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--literary-brown);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .search-toggle,
+  .cart-link,
+  .mobile-nav-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: none;
+    color: var(--literary-gray);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    text-decoration: none;
+    position: relative;
+  }
+
+  .search-toggle:hover,
+  .cart-link:hover {
+    color: var(--literary-brown);
+  }
+
+  .cart-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background-color: var(--literary-brown);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .mobile-nav-toggle {
+    display: none;
+  }
+
+  .mobile-nav-button {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .hamburger-line {
+    width: 20px;
+    height: 2px;
+    background-color: var(--literary-gray);
+    transition: all 0.3s ease;
+  }
+
+  .search-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 10vh;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+
+  .search-overlay.search-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .search-container {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+  }
+
+  .search-form {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid var(--literary-gray);
+    border-radius: 4px;
+    font-size: 1rem;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--literary-brown);
+  }
+
+  .search-submit {
+    background-color: var(--literary-brown);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 0.75rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .search-submit:hover {
+    background-color: var(--literary-dark);
+  }
+
+  .search-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: var(--literary-gray);
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  @media screen and (max-width: 768px) {
+    .header-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid var(--literary-cream);
+      padding: 1rem 0;
+      margin: 0;
+    }
+
+    .header-nav.nav-open {
+      display: block;
+    }
+
+    .nav-list {
+      flex-direction: column;
+      gap: 0;
+      text-align: center;
+    }
+
+    .nav-item {
+      border-bottom: 1px solid var(--literary-cream);
+    }
+
+    .nav-link {
+      display: block;
+      padding: 1rem;
+    }
+
+    .mobile-nav-toggle {
+      display: block;
+    }
+
+    .search-container {
+      margin: 0 1rem;
+      padding: 1.5rem;
+    }
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 50,
+      "max": 300,
+      "step": 10,
+      "default": 150,
+      "label": "Logo width (px)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sticky_header",
+      "default": true,
+      "label": "Enable sticky header"
+    }
+  ]
+}
+{% endschema %}

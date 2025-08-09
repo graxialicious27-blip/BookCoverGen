@@ -1,0 +1,264 @@
+{% comment %}
+  Hero Banner Section for Silent Spark Press
+{% endcomment %}
+
+<section class="hero-banner">
+  <div class="hero-content">
+    <div class="page-width">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          {{ section.settings.hero_title | default: 'Where Words Ignite Quiet Revolutions' }}
+        </h1>
+        <p class="hero-subtitle">
+          {{ section.settings.hero_subtitle | default: 'Curating timeless classics and contemporary voices for the discerning reader. Professional literary collections for businesses who value exceptional storytelling.' }}
+        </p>
+        <div class="hero-actions">
+          {% if section.settings.primary_button_text != blank %}
+            <a href="{{ section.settings.primary_button_link | default: collections.all.url }}" class="btn btn-primary btn-large">
+              {{ section.settings.primary_button_text }}
+            </a>
+          {% endif %}
+          {% if section.settings.secondary_button_text != blank %}
+            <a href="{{ section.settings.secondary_button_link | default: pages.contact.url }}" class="btn btn-outline btn-large">
+              {{ section.settings.secondary_button_text }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% if section.settings.hero_image != blank %}
+    <div class="hero-background">
+      <img
+        src="{{ section.settings.hero_image | image_url: width: 1920 }}"
+        alt="{{ section.settings.hero_image.alt | escape }}"
+        loading="eager"
+        width="1920"
+        height="800"
+        class="hero-background-image"
+      >
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  .hero-banner {
+    position: relative;
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, var(--literary-cream) 0%, #ffffff 100%);
+    overflow: hidden;
+  }
+
+  .hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+  }
+
+  .hero-background::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(253, 245, 230, 0.8) 100%);
+    z-index: 2;
+  }
+
+  .hero-background-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.3;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    padding: 4rem 0;
+  }
+
+  .hero-text {
+    max-width: 800px;
+    text-align: center;
+    margin: 0 auto;
+  }
+
+  .hero-title {
+    font-family: var(--font-heading-family);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: var(--font-heading-weight);
+    color: var(--literary-dark);
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .hero-title span.highlight {
+    color: var(--literary-brown);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+    color: var(--literary-gray);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .btn-large {
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+  }
+
+  .btn-primary {
+    background-color: var(--literary-brown);
+    color: white;
+    border-color: var(--literary-brown);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--literary-dark);
+    border-color: var(--literary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    color: var(--literary-brown);
+    border-color: var(--literary-brown);
+  }
+
+  .btn-outline:hover {
+    background-color: var(--literary-brown);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 69, 19, 0.2);
+  }
+
+  @media screen and (max-width: 768px) {
+    .hero-banner {
+      min-height: 60vh;
+    }
+
+    .hero-content {
+      padding: 2rem 0;
+    }
+
+    .hero-actions {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .btn {
+      width: 100%;
+      max-width: 300px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .hero-banner {
+      min-height: 50vh;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "hero_title",
+      "label": "Hero Title",
+      "default": "Where Words <span class='highlight'>Ignite</span> Quiet Revolutions"
+    },
+    {
+      "type": "textarea",
+      "id": "hero_subtitle",
+      "label": "Hero Subtitle", 
+      "default": "Curating timeless classics and contemporary voices for the discerning reader. Professional literary collections for businesses who value exceptional storytelling."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Background Image"
+    },
+    {
+      "type": "text",
+      "id": "primary_button_text",
+      "label": "Primary Button Text",
+      "default": "Explore Catalog"
+    },
+    {
+      "type": "url",
+      "id": "primary_button_link",
+      "label": "Primary Button Link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_button_text", 
+      "label": "Secondary Button Text",
+      "default": "Wholesale Inquiry"
+    },
+    {
+      "type": "url",
+      "id": "secondary_button_link",
+      "label": "Secondary Button Link"
+    },
+    {
+      "type": "range",
+      "id": "hero_height",
+      "min": 400,
+      "max": 1000,
+      "step": 50,
+      "default": 600,
+      "label": "Hero Height (px)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Banner"
+    }
+  ]
+}
+{% endschema %}

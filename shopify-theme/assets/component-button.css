@@ -1,0 +1,378 @@
+/* Button Component Styles for Silent Spark Press */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-body-family);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:focus {
+  outline: 2px solid var(--literary-brown);
+  outline-offset: 2px;
+}
+
+.btn:disabled,
+.btn.btn-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* Button Sizes */
+.btn-small {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+.btn-large {
+  padding: 1rem 2rem;
+  font-size: 1.125rem;
+}
+
+.btn-xl {
+  padding: 1.25rem 2.5rem;
+  font-size: 1.25rem;
+}
+
+/* Button Variants */
+.btn-primary {
+  background-color: var(--literary-brown);
+  color: white;
+  border-color: var(--literary-brown);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--literary-dark);
+  border-color: var(--literary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(139, 69, 19, 0.3);
+}
+
+.btn-primary:active {
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: var(--literary-gray);
+  color: white;
+  border-color: var(--literary-gray);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--literary-dark);
+  border-color: var(--literary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(105, 105, 105, 0.3);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--literary-brown);
+  border-color: var(--literary-brown);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--literary-brown);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(139, 69, 19, 0.2);
+}
+
+.btn-outline-secondary {
+  background-color: transparent;
+  color: var(--literary-gray);
+  border-color: var(--literary-gray);
+}
+
+.btn-outline-secondary:hover:not(:disabled) {
+  background-color: var(--literary-gray);
+  color: white;
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--literary-brown);
+  border-color: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: rgba(139, 69, 19, 0.1);
+  color: var(--literary-dark);
+}
+
+.btn-link {
+  background-color: transparent;
+  color: var(--literary-brown);
+  border-color: transparent;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.btn-link:hover:not(:disabled) {
+  color: var(--literary-dark);
+  text-decoration: none;
+}
+
+/* Button with Icons */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-icon-only {
+  padding: 0.75rem;
+  width: auto;
+  aspect-ratio: 1;
+}
+
+.btn-icon-only.btn-small {
+  padding: 0.5rem;
+}
+
+.btn-icon-only.btn-large {
+  padding: 1rem;
+}
+
+.btn svg {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+/* Special Button States */
+.btn-loading {
+  position: relative;
+  color: transparent;
+}
+
+.btn-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: button-loading 0.8s linear infinite;
+}
+
+@keyframes button-loading {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Success/Error States */
+.btn-success {
+  background-color: #10b981;
+  color: white;
+  border-color: #10b981;
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: #059669;
+  border-color: #059669;
+}
+
+.btn-error {
+  background-color: #ef4444;
+  color: white;
+  border-color: #ef4444;
+}
+
+.btn-error:hover:not(:disabled) {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+.btn-warning {
+  background-color: var(--literary-gold);
+  color: var(--literary-dark);
+  border-color: var(--literary-gold);
+}
+
+.btn-warning:hover:not(:disabled) {
+  background-color: #b8860b;
+  border-color: #b8860b;
+  color: white;
+}
+
+/* Full Width Button */
+.btn-full {
+  width: 100%;
+}
+
+/* Button Group */
+.btn-group {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.btn-group .btn {
+  position: relative;
+  flex: 1 1 auto;
+  border-radius: 0;
+  margin-left: -1px;
+}
+
+.btn-group .btn:first-child {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  margin-left: 0;
+}
+
+.btn-group .btn:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.btn-group .btn:hover,
+.btn-group .btn:focus,
+.btn-group .btn:active {
+  z-index: 1;
+}
+
+/* Add to Cart Button Specific Styles */
+.btn-add-to-cart {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-add-to-cart::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-add-to-cart:hover::before {
+  left: 100%;
+}
+
+/* Wholesale Inquiry Button */
+.btn-wholesale {
+  background: linear-gradient(135deg, var(--literary-brown), var(--literary-gold));
+  color: white;
+  border: none;
+  position: relative;
+}
+
+.btn-wholesale:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--literary-dark), var(--literary-brown));
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+}
+
+.btn-wholesale::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, var(--literary-gold), var(--literary-brown));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.btn-wholesale:hover::before {
+  opacity: 1;
+}
+
+.btn-wholesale span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Responsive Button Styles */
+@media screen and (max-width: 640px) {
+  .btn {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+  }
+  
+  .btn-large {
+    padding: 0.875rem 1.75rem;
+    font-size: 1rem;
+  }
+  
+  .btn-xl {
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
+  }
+  
+  .btn-group {
+    flex-direction: column;
+  }
+  
+  .btn-group .btn {
+    margin-left: 0;
+    margin-top: -1px;
+    border-radius: 0;
+  }
+  
+  .btn-group .btn:first-child {
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-left-radius: 0;
+    margin-top: 0;
+  }
+  
+  .btn-group .btn:last-child {
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border-top-right-radius: 0;
+  }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+  .btn {
+    border-width: 3px;
+  }
+  
+  .btn:focus {
+    outline-width: 3px;
+    outline-offset: 3px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  
+  .btn:hover {
+    transform: none;
+  }
+  
+  .btn-loading::after {
+    animation: none;
+  }
+}

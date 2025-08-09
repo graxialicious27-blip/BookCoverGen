@@ -1,0 +1,392 @@
+{% comment %}
+  Featured Collections Section for Silent Spark Press
+{% endcomment %}
+
+<section class="featured-collections">
+  <div class="page-width">
+    <div class="section-header">
+      <h2 class="section-title">
+        {{ section.settings.section_title | default: 'Featured Collections' }}
+      </h2>
+      {% if section.settings.section_description != blank %}
+        <p class="section-description">
+          {{ section.settings.section_description }}
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="collections-grid">
+      {% for block in section.blocks %}
+        {% case block.type %}
+          {% when 'collection' %}
+            {% assign collection = collections[block.settings.collection] %}
+            <div class="collection-card" {{ block.shopify_attributes }}>
+              <div class="collection-card-media">
+                {% if block.settings.custom_image != blank %}
+                  <img
+                    src="{{ block.settings.custom_image | image_url: width: 600 }}"
+                    alt="{{ block.settings.custom_image.alt | escape }}"
+                    loading="lazy"
+                    width="600"
+                    height="400"
+                    class="collection-card-image"
+                  >
+                {% elsif collection != blank and collection.featured_image != blank %}
+                  <img
+                    src="{{ collection.featured_image | image_url: width: 600 }}"
+                    alt="{{ collection.featured_image.alt | escape }}"
+                    loading="lazy"
+                    width="600" 
+                    height="400"
+                    class="collection-card-image"
+                  >
+                {% else %}
+                  <div class="collection-card-placeholder">
+                    {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </div>
+                {% endif %}
+                
+                <div class="collection-overlay">
+                  <div class="collection-info">
+                    <h3 class="collection-title">
+                      {{ block.settings.title | default: collection.title | default: 'Collection' }}
+                    </h3>
+                    {% if block.settings.description != blank %}
+                      <p class="collection-description">
+                        {{ block.settings.description }}
+                      </p>
+                    {% elsif collection != blank and collection.description != blank %}
+                      <p class="collection-description">
+                        {{ collection.description | strip_html | truncate: 150 }}
+                      </p>
+                    {% endif %}
+                    
+                    <div class="collection-meta">
+                      {% if collection != blank %}
+                        <span class="collection-count">
+                          {{ collection.products_count }}
+                          {% if collection.products_count == 1 %}
+                            {{ 'collections.general.item' | t | default: 'item' }}
+                          {% else %}
+                            {{ 'collections.general.items' | t | default: 'items' }}
+                          {% endif %}
+                        </span>
+                      {% elsif block.settings.item_count != blank %}
+                        <span class="collection-count">{{ block.settings.item_count }}</span>
+                      {% endif %}
+                    </div>
+                    
+                    <a href="{{ collection.url | default: collections.all.url }}" class="btn btn-outline btn-small">
+                      {{ block.settings.button_text | default: 'View Collection' }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+        {% endcase %}
+      {% endfor %}
+    </div>
+
+    {% if section.settings.view_all_text != blank %}
+      <div class="section-footer">
+        <a href="{{ section.settings.view_all_link | default: collections.all.url }}" class="btn btn-primary">
+          {{ section.settings.view_all_text }}
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  .featured-collections {
+    padding: 4rem 0;
+    background-color: white;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-title {
+    font-family: var(--font-heading-family);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: var(--font-heading-weight);
+    color: var(--literary-dark);
+    margin-bottom: 1rem;
+  }
+
+  .section-description {
+    font-size: 1.125rem;
+    color: var(--literary-gray);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .collections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  @media screen and (min-width: 768px) {
+    .collections-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .collection-card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    height: 400px;
+    background: var(--literary-cream);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .collection-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.15);
+  }
+
+  .collection-card-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .collection-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .collection-card:hover .collection-card-image {
+    transform: scale(1.05);
+  }
+
+  .collection-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--literary-cream);
+  }
+
+  .collection-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+    padding: 2rem;
+    color: white;
+    transform: translateY(50%);
+    transition: transform 0.3s ease;
+  }
+
+  .collection-card:hover .collection-overlay {
+    transform: translateY(0);
+  }
+
+  .collection-info {
+    text-align: center;
+  }
+
+  .collection-title {
+    font-family: var(--font-heading-family);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: white;
+  }
+
+  .collection-description {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+  }
+
+  .collection-meta {
+    margin-bottom: 1rem;
+  }
+
+  .collection-count {
+    font-size: 0.875rem;
+    color: var(--literary-gold);
+    font-weight: 500;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+
+  .btn-small {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-primary {
+    background-color: var(--literary-brown);
+    color: white;
+    border-color: var(--literary-brown);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--literary-dark);
+    border-color: var(--literary-dark);
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    color: white;
+    border-color: white;
+  }
+
+  .btn-outline:hover {
+    background-color: white;
+    color: var(--literary-brown);
+  }
+
+  .section-footer {
+    text-align: center;
+  }
+
+  @media screen and (max-width: 768px) {
+    .featured-collections {
+      padding: 2rem 0;
+    }
+
+    .collections-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .collection-card {
+      height: 300px;
+    }
+
+    .collection-overlay {
+      position: static;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.8), rgba(139, 69, 19, 0.8));
+      transform: none;
+      padding: 1.5rem;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Featured Collections",
+  "settings": [
+    {
+      "type": "text",
+      "id": "section_title",
+      "label": "Section Title",
+      "default": "Featured Collections"
+    },
+    {
+      "type": "textarea",
+      "id": "section_description",
+      "label": "Section Description",
+      "default": "Discover our carefully curated selections spanning centuries of literary excellence"
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View All Button Text",
+      "default": "View All Collections"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View All Button Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Custom Title"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Custom Description"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom Image"
+        },
+        {
+          "type": "text",
+          "id": "item_count",
+          "label": "Item Count (if no collection selected)"
+        },
+        {
+          "type": "text",
+          "id": "button_text",
+          "label": "Button Text",
+          "default": "View Collection"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Collections",
+      "blocks": [
+        {
+          "type": "collection",
+          "settings": {
+            "title": "Classic Literature",
+            "description": "Timeless masterpieces from Dickens, Twain, and other literary giants, carefully restored for modern readers.",
+            "item_count": "15+ Titles Available"
+          }
+        },
+        {
+          "type": "collection",
+          "settings": {
+            "title": "Contemporary Poetry",
+            "description": "Vibrant anthologies featuring emerging and established voices in modern poetry and spoken word.",
+            "item_count": "8+ Collections"
+          }
+        },
+        {
+          "type": "collection",
+          "settings": {
+            "title": "Travel Narratives",
+            "description": "Intimate explorations of cities through the stories of their people, culture, and hidden gems.",
+            "item_count": "Coming Soon"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

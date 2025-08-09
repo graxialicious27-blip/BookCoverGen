@@ -1,0 +1,418 @@
+{% paginate collection.products by 24 %}
+
+<div class="collection-page">
+  <div class="page-width">
+    <!-- Collection Header -->
+    <div class="collection-header">
+      <h1 class="collection-title">{{ collection.title }}</h1>
+      {% if collection.description != blank %}
+        <div class="collection-description">
+          {{ collection.description }}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Collection Filters -->
+    <div class="collection-filters">
+      <div class="filter-group">
+        <label for="SortBy">{{ 'collections.general.sort_by' | t | default: 'Sort by' }}</label>
+        <select name="sort_by" id="SortBy" class="filter-select">
+          <option value="manual">{{ 'collections.sorting.featured' | t | default: 'Featured' }}</option>
+          <option value="best-selling">{{ 'collections.sorting.best_selling' | t | default: 'Best selling' }}</option>
+          <option value="title-ascending">{{ 'collections.sorting.az' | t | default: 'Alphabetically, A-Z' }}</option>
+          <option value="title-descending">{{ 'collections.sorting.za' | t | default: 'Alphabetically, Z-A' }}</option>
+          <option value="price-ascending">{{ 'collections.sorting.price_ascending' | t | default: 'Price, low to high' }}</option>
+          <option value="price-descending">{{ 'collections.sorting.price_descending' | t | default: 'Price, high to low' }}</option>
+          <option value="created-descending">{{ 'collections.sorting.date_descending' | t | default: 'Date, new to old' }}</option>
+          <option value="created-ascending">{{ 'collections.sorting.date_ascending' | t | default: 'Date, old to new' }}</option>
+        </select>
+      </div>
+
+      <div class="results-count">
+        {{ 'collections.general.items_with_count' | t: count: collection.products_count | default: collection.products_count }}
+        {{ 'collections.general.items' | t | default: 'items' }}
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="collection-product-grid">
+      {% for product in collection.products %}
+        <div class="product-card">
+          <a href="{{ product.url }}" class="product-card-link">
+            <div class="product-card-media">
+              {% if product.featured_media %}
+                <img
+                  src="{{ product.featured_media | image_url: width: 400 }}"
+                  alt="{{ product.featured_media.alt | escape }}"
+                  loading="lazy"
+                  width="{{ product.featured_media.width }}"
+                  height="{{ product.featured_media.height }}"
+                  class="product-card-image"
+                >
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              {% endif %}
+              
+              <!-- Product badges -->
+              <div class="product-badges">
+                {% for tag in product.tags %}
+                  {% if tag contains 'category-' %}
+                    <span class="badge badge-category">{{ tag | remove: 'category-' | replace: '-', ' ' | capitalize }}</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="product-card-info">
+              <h3 class="product-card-title">{{ product.title }}</h3>
+              
+              {% if product.description != blank %}
+                <p class="product-card-description">
+                  {{ product.description | strip_html | truncate: 120 }}
+                </p>
+              {% endif %}
+
+              <div class="product-card-price">
+                {% if product.compare_at_price > product.price %}
+                  <span class="price price--on-sale">{{ product.price | money }}</span>
+                  <span class="price price--compare">{{ product.compare_at_price | money }}</span>
+                {% else %}
+                  <span class="price">{{ product.price | money }}</span>
+                {% endif %}
+              </div>
+
+              <div class="product-card-actions">
+                {% if product.available %}
+                  <button class="btn btn-primary btn-small quick-add-btn" data-product-id="{{ product.id }}">
+                    {{ 'products.product.add_to_cart' | t | default: 'Add to cart' }}
+                  </button>
+                {% else %}
+                  <button class="btn btn-disabled btn-small" disabled>
+                    {{ 'products.product.sold_out' | t | default: 'Sold out' }}
+                  </button>
+                {% endif %}
+                
+                <a href="mailto:{{ settings.wholesale_email }}?subject=Wholesale%20Inquiry%20-%20{{ product.title | url_encode }}" class="btn btn-outline btn-small">
+                  {{ 'products.product.wholesale_inquiry' | t | default: 'Wholesale' }}
+                </a>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% else %}
+        <div class="collection-empty">
+          <h2>{{ 'collections.general.no_matches' | t | default: 'No products found' }}</h2>
+          <p>{{ 'collections.general.no_matches_description' | t | default: 'Use fewer filters or remove all filters to view available products.' }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="btn btn-primary">
+            {{ 'collections.general.view_all' | t | default: 'View all products' }}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if paginate.pages > 1 %}
+      <nav class="pagination" role="navigation" aria-label="{{ 'general.pagination.label' | t }}">
+        <ul class="pagination-list">
+          {% if paginate.previous %}
+            <li class="pagination-item">
+              <a href="{{ paginate.previous.url }}" class="pagination-link" aria-label="{{ 'general.pagination.previous' | t }}">
+                <span aria-hidden="true">&larr;</span>
+                {{ 'general.pagination.previous' | t | default: 'Previous' }}
+              </a>
+            </li>
+          {% endif %}
+
+          {% for part in paginate.parts %}
+            {% if part.is_link %}
+              <li class="pagination-item">
+                <a href="{{ part.url }}" class="pagination-link" aria-label="{{ 'general.pagination.page' | t: number: part.title }}">
+                  {{ part.title }}
+                </a>
+              </li>
+            {% else %}
+              {% if part.title == paginate.current_page %}
+                <li class="pagination-item">
+                  <span class="pagination-link pagination-link--current" aria-current="page" aria-label="{{ 'general.pagination.current_page' | t: number: part.title }}">
+                    {{ part.title }}
+                  </span>
+                </li>
+              {% else %}
+                <li class="pagination-item">
+                  <span class="pagination-ellipsis">{{ part.title }}</span>
+                </li>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+          {% if paginate.next %}
+            <li class="pagination-item">
+              <a href="{{ paginate.next.url }}" class="pagination-link" aria-label="{{ 'general.pagination.next' | t }}">
+                {{ 'general.pagination.next' | t | default: 'Next' }}
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+</div>
+
+{% endpaginate %}
+
+<script>
+  // Sort by functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const sortSelect = document.getElementById('SortBy');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', function() {
+        const url = new URL(window.location);
+        url.searchParams.set('sort_by', this.value);
+        window.location = url.toString();
+      });
+
+      // Set current sort value
+      const urlParams = new URLSearchParams(window.location.search);
+      const currentSort = urlParams.get('sort_by');
+      if (currentSort) {
+        sortSelect.value = currentSort;
+      }
+    }
+
+    // Quick add functionality
+    const quickAddButtons = document.querySelectorAll('.quick-add-btn');
+    quickAddButtons.forEach(button => {
+      button.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const productId = this.dataset.productId;
+        // Add quick add functionality here
+        console.log('Quick add product:', productId);
+      });
+    });
+  });
+</script>
+
+<style>
+  .collection-page {
+    padding: 2rem 0;
+  }
+
+  .collection-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .collection-title {
+    font-family: var(--font-heading-family);
+    font-size: 3rem;
+    font-weight: var(--font-heading-weight);
+    color: var(--literary-dark);
+    margin-bottom: 1rem;
+  }
+
+  .collection-description {
+    font-size: 1.125rem;
+    color: var(--literary-gray);
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .collection-filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--literary-cream);
+  }
+
+  .filter-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--literary-dark);
+  }
+
+  .filter-select {
+    padding: 0.5rem;
+    border: 1px solid var(--literary-gray);
+    border-radius: 4px;
+    background-color: white;
+  }
+
+  .results-count {
+    color: var(--literary-gray);
+    font-size: 0.875rem;
+  }
+
+  .collection-product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    .collection-product-grid {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .product-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  .product-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .product-card-media {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+  }
+
+  .product-card-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .product-card:hover .product-card-image {
+    transform: scale(1.05);
+  }
+
+  .product-badges {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 4px;
+    background-color: var(--literary-brown);
+    color: white;
+  }
+
+  .product-card-info {
+    padding: 1rem;
+  }
+
+  .product-card-title {
+    font-family: var(--font-heading-family);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--literary-dark);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .product-card-description {
+    font-size: 0.875rem;
+    color: var(--literary-gray);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .product-card-price {
+    margin-bottom: 0.75rem;
+  }
+
+  .price {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--literary-brown);
+  }
+
+  .price--compare {
+    text-decoration: line-through;
+    color: var(--literary-gray);
+    margin-left: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .product-card-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .btn-small {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    flex: 1;
+  }
+
+  .collection-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+
+  .collection-empty h2 {
+    font-family: var(--font-heading-family);
+    font-size: 2rem;
+    color: var(--literary-dark);
+    margin-bottom: 1rem;
+  }
+
+  .collection-empty p {
+    color: var(--literary-gray);
+    margin-bottom: 2rem;
+  }
+
+  .pagination {
+    margin-top: 3rem;
+  }
+
+  .pagination-list {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 0.5rem;
+  }
+
+  .pagination-link {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    text-decoration: none;
+    color: var(--literary-brown);
+    border: 1px solid var(--literary-brown);
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+
+  .pagination-link:hover,
+  .pagination-link--current {
+    background-color: var(--literary-brown);
+    color: white;
+  }
+
+  .pagination-ellipsis {
+    padding: 0.5rem 0.25rem;
+    color: var(--literary-gray);
+  }
+</style>
